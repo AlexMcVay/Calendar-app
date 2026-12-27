@@ -120,6 +120,7 @@ class Calendar {
 
           // Reset form
           taskForm.reset();
+          setDefaultDates();
         });
       }
 
@@ -146,6 +147,7 @@ class Calendar {
 
           // Reset form
           eventForm.reset();
+          setDefaultDates();
         });
       }
 
@@ -438,7 +440,7 @@ class Calendar {
 
         eventItem.innerHTML = `
           <span class="event-time">${startTime} - ${endTime}</span>
-          <span class="event-name">${event.name}</span>
+          <span class="event-name">${escapeHTML(event.name)}</span>
           ${badgeHTML}
         `;
 
@@ -461,7 +463,7 @@ class Calendar {
       unscheduledTasks.forEach(task => {
         const taskItem = document.createElement('li');
         taskItem.innerHTML = `
-          <span class="task-name">${task.name}</span>
+          <span class="task-name">${escapeHTML(task.name)}</span>
           <span class="task-details">
             Priority: ${task.priority}, 
             Duration: ${task.duration} mins, 
@@ -770,8 +772,20 @@ window.autoScheduler = autoScheduler;
 // If you're using modules, uncomment the following line:
 // export default Calendar;
 
-// Set default deadline to tomorrow
-document.addEventListener('DOMContentLoaded', function() {
+// Format a date for a datetime-local field in the visitor's own time zone
+function toLocalInputValue(date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+// Names come from users and imported calendars, so show them as plain text
+function escapeHTML(value) {
+  const el = document.createElement('span');
+  el.textContent = value;
+  return el.innerHTML;
+}
+
+// Fill in default dates: a deadline of tomorrow, and an event starting now
+function setDefaultDates() {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   tomorrow.setHours(17, 0, 0, 0);
@@ -781,7 +795,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const eventEnd = document.getElementById('event-end');
 
   if (deadlineField) {
-    deadlineField.value = tomorrow.toISOString().slice(0, 16);
+    deadlineField.value = toLocalInputValue(tomorrow);
   }
 
   if (eventStart && eventEnd) {
@@ -789,9 +803,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const hourLater = new Date();
     hourLater.setHours(now.getHours() + 1);
 
-    eventStart.value = now.toISOString().slice(0, 16);
-    eventEnd.value = hourLater.toISOString().slice(0, 16);
+    eventStart.value = toLocalInputValue(now);
+    eventEnd.value = toLocalInputValue(hourLater);
   }
+
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  setDefaultDates();
 
   // Set up settings form
   const settingsForm = document.getElementById('settings-form');
