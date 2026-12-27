@@ -120,6 +120,7 @@ class Calendar {
 
           // Reset form
           taskForm.reset();
+          window.support?.milestone({ title: "Your tasks are scheduled", text: "This calendar is free. If it saves you time, you can leave a tip. It goes to me, Alex, and helps me keep building.", after: 5 });
           setDefaultDates();
         });
       }
